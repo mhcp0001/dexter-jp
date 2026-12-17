@@ -46,14 +46,21 @@ export async function searchRustxng(query: string, fetchImpl: typeof fetch = fet
     throw new Error(`HTTP ${res.status}${res.status === 429 ? ' (rate limited, wait a minute)' : ''}`);
   }
   const body = (await res.json()) as { results?: RustxngResult[]; unresponsive_engines?: [string, string][] };
-  const results = (body.results ?? []).slice(0, MAX_RESULTS).map((r) => ({
-    title: r.title ?? '',
-    url: r.url ?? '',
-    content: (r.content ?? '').slice(0, 400),
-    publishedDate: r.publishedDate ?? null,
-    engines: r.engines ?? [],
-  }));
-  const unresponsive = (body.unresponsive_engines ?? []).map(([name, why]) => `${name}: ${why}`);
+  // The answer is text written by strangers: keep it short and typed (homelab#1186 L-4)
+  const str = (v: unknown, max: number) => (typeof v === 'string' ? v : '').slice(0, max);
+  const results = (Array.isArray(body.results) ? body.results : [])
+    .map((r) => ({
+      title: str(r.title, 200),
+      url: str(r.url, 2048),
+      content: str(r.content, 400),
+      publishedDate: str(r.publishedDate, 40) || null,
+      engines: (Array.isArray(r.engines) ? r.engines : []).map((e) => str(e, 40)).slice(0, 8),
+    }))
+    .filter((r) => /^https?:\/\//.test(r.url))
+    .slice(0, MAX_RESULTS);
+  const unresponsive = (Array.isArray(body.unresponsive_engines) ? body.unresponsive_engines : [])
+    .slice(0, 20)
+    .map((e) => (Array.isArray(e) ? `${str(e[0], 40)}: ${str(e[1], 80)}` : ''));
   return formatToolResult(
     { results, unresponsive_engines: unresponsive },
     results.map((r) => r.url).filter(Boolean),

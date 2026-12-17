@@ -207,7 +207,8 @@ export function getToolRegistry(model: string): RegisteredTool[] {
       tool: createWebSearchTool(orderedProviders),
       description: WEB_SEARCH_DESCRIPTION,
       compactDescription: 'Search the web for current information. Returns titles, URLs, and snippets.',
-      concurrencySafe: true,
+      // homelab: the home search front is shared by the whole house (30 a minute per client), so do not fan out (homelab#1186 L-5)
+      concurrencySafe: !orderedProviders.some((p) => p.id === 'rustxng'),
     });
   }
 
