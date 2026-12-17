@@ -11,6 +11,15 @@ beforeAll(() => {
       seen = new URL(req.url);
       if (seen.searchParams.get('q') === 'redirect') return Response.redirect('http://example.com/', 302);
       if (seen.searchParams.get('q') === 'busy') return new Response('', { status: 429 });
+      if (seen.searchParams.get('q') === 'odd') {
+        return Response.json({
+          results: [
+            { title: 'y'.repeat(500), url: 'javascript:alert(1)', content: 3 },
+            { title: 5, url: 'https://ok.example/', content: null, engines: 'naver' },
+          ],
+          unresponsive_engines: 'x',
+        });
+      }
       return Response.json({
         results: Array.from({ length: 12 }, (_, i) => ({
           title: `t${i}`, url: `https://e.example/${i}`, content: 'x'.repeat(1000), engines: ['naver'],
@@ -44,6 +53,14 @@ describe('rustxng search', () => {
     expect(out.data.results[0].content).toHaveLength(400);
     expect(out.data.unresponsive_engines).toEqual(['yahoo: Timeout']);
     expect(out.sourceUrls).toHaveLength(8);
+  });
+
+  test('keeps odd answers short and typed', async () => {
+    const out = JSON.parse(await searchRustxng('odd'));
+    expect(out.data.results).toEqual([
+      { title: '', url: 'https://ok.example/', content: '', publishedDate: null, engines: [] },
+    ]);
+    expect(out.data.unresponsive_engines).toEqual([]);
   });
 
   test('does not follow redirects', async () => {
