@@ -30,6 +30,7 @@ export { tavilySearch } from './tavily.js';
 export { exaSearch } from './exa.js';
 export { perplexitySearch } from './perplexity.js';
 export { langSearch } from './langsearch.js';
+export { rustxngSearch } from './rustxng.js';
 export { xSearchTool, X_SEARCH_DESCRIPTION } from './x-search.js';
 export { createWebSearchTool, type WebSearchProvider } from './web-search.js';
 
@@ -39,6 +40,7 @@ import { exaSearch as exaSearchTool } from './exa.js';
 import { perplexitySearch as perplexitySearchTool } from './perplexity.js';
 import { tavilySearch as tavilySearchTool } from './tavily.js';
 import { langSearch as langSearchTool } from './langsearch.js';
+import { rustxngSearch as rustxngSearchTool } from './rustxng.js';
 
 /**
  * Build a raw web_search tool for Claude Agent SDK mode from whichever provider
@@ -49,6 +51,7 @@ import { langSearch as langSearchTool } from './langsearch.js';
  */
 export function buildWebSearchToolForSdk(): StructuredToolInterface | null {
   const providers: WebSearchProvider[] = [];
+  if (process.env.RUSTXNG_URL) providers.push({ id: 'rustxng', name: 'RustXNG', tool: rustxngSearchTool });
   if (process.env.EXASEARCH_API_KEY) providers.push({ id: 'exa', name: 'Exa', tool: exaSearchTool });
   if (process.env.PERPLEXITY_API_KEY) providers.push({ id: 'perplexity', name: 'Perplexity', tool: perplexitySearchTool });
   if (process.env.TAVILY_API_KEY) providers.push({ id: 'tavily', name: 'Tavily', tool: tavilySearchTool });
