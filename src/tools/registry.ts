@@ -2,6 +2,7 @@ import { StructuredToolInterface } from '@langchain/core/tools';
 import { createGetFinancials, createReadFilings, createScreenCompanies, getStockPrice, isJQuantsAvailable, STOCK_PRICE_DESCRIPTION } from './finance/index.js';
 import { exaSearch, perplexitySearch, tavilySearch, langSearch, WEB_SEARCH_DESCRIPTION, xSearchTool, X_SEARCH_DESCRIPTION } from './search/index.js';
 import { createWebSearchTool, type WebSearchProvider } from './search/web-search.js';
+import { rustxngSearch } from './search/rustxng.js';
 import { getSetting } from '../utils/config.js';
 import type { SearchProviderId } from '../utils/env.js';
 import { skillTool, SKILL_TOOL_DESCRIPTION } from './skill.js';
@@ -175,6 +176,10 @@ export function getToolRegistry(model: string): RegisteredTool[] {
   // Build web_search as a fallback chain over whichever providers have keys configured.
   // The user's preferred provider (set via /search) is tried first; the others act as fallbacks.
   const allWebSearchProviders: WebSearchProvider[] = [];
+  // homelab: the home search front first (no key, no per-query cost, homelab#1168)
+  if (process.env.RUSTXNG_URL) {
+    allWebSearchProviders.push({ id: 'rustxng', name: 'RustXNG', tool: rustxngSearch });
+  }
   if (process.env.EXASEARCH_API_KEY) {
     allWebSearchProviders.push({ id: 'exa', name: 'Exa', tool: exaSearch });
   }

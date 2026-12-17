@@ -27,7 +27,7 @@ interface Config {
   provider?: string;
   modelId?: string;  // Selected model ID (e.g., "gpt-5.6-sol", "ollama:llama3.1")
   model?: string;    // Legacy key, kept for migration
-  webSearchPreferredProvider?: 'exa' | 'perplexity' | 'tavily' | 'langsearch';
+  webSearchPreferredProvider?: 'exa' | 'perplexity' | 'tavily' | 'langsearch' | 'rustxng';
   memory?: {
     enabled?: boolean;
     embeddingProvider?: 'openai' | 'gemini' | 'ollama' | 'auto';
